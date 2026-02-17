@@ -1,0 +1,95 @@
+# QQ Book Bot 配置文件
+# 复制此文件为 config.toml 并修改
+
+[napcat]
+# Napcat WebSocket 地址
+# Docker部署使用服务名: host = "napcat"
+# 直连/本地开发使用: host = "127.0.0.1"
+host = "napcat"
+# Napcat WebSocket 端口
+port = 3001
+# Napcat Token（如果设置了的话）
+token = ""
+
+[bot]
+# 管理员QQ列表（可接收管理命令）
+admin_qq = [123456789]
+# 启用的群列表（为空则处理所有群的消息）
+enabled_groups = [123456789, 987654321]
+# 起点推送群白名单（为空则允许所有群接收推送）
+qidian_notify_groups = [123456789, 987654321]
+
+# 起点监控书籍列表（启动时自动同步到数据库）
+# 格式1: 完整格式（如需使用记得删除前边的#）
+# [[bot.qidian_books]]
+# book_id = "1034937257"           # 书籍ID（起点URL中的数字）
+# book_name = "诡秘之主"            # 可选，会自动获取
+# notify_groups = [123456789]      # 推送群列表
+
+# 格式2: 多本书继续添加
+[[bot.qidian_books]]
+book_id = "1034937257"  # 示例书籍ID
+notify_groups = [123456789, 987654321]
+
+[storage]
+# 数据库路径
+db_path = "./data/bot.db"
+
+[alert]
+# 是否启用告警（下线时发送邮件通知）
+enabled = false
+# Resend API Key（从 https://resend.com 获取）
+resend_api_key = "re_xxxxxxxx"
+# 发件人邮箱（需在 Resend 中验证的域名邮箱）
+from_email = "noreply@example.com"
+# 收件人邮箱
+to_email = "admin@example.com"
+# 冷却时间（小时），同一类型告警在此时间内只发一次
+cooldown_hours = 24
+
+[plugins]
+# 启用的插件列表
+enabled = ["admin", "chat_recorder", "qidian_watcher", "welcome", "wordcloud", "ranking", "drift_bottle"]
+# 禁用的插件列表
+disabled = []
+
+# ==================== 插件专属配置 ====================
+
+[plugins.admin]
+# 广播目标群列表（!broadcast 命令发送消息到这些群）
+broadcast_groups = [123456789, 987654321]
+
+[plugins.qidian_watcher]
+# 检测间隔（秒），默认5分钟
+check_interval = 300
+
+[plugins.chat_recorder]
+# 消息保留天数（0表示永久保留）
+max_age_days = 365
+
+[plugins.welcome]
+# 默认欢迎语模板
+# 可用变量: {nickname}, {user_id}, {group_id}
+default_message = "欢迎 {nickname} 加入本群！"
+
+[plugins.wordcloud]
+# 启用词云功能的群列表（为空则所有群都启用，用于B类触发式命令）
+enabled_groups = [123456789, 987654321]
+# 定时词云群列表（A类定时任务，机器人自动发送周/月/年词云）
+scheduled_groups = [123456789, 987654321]
+
+[plugins.ranking]
+# 启用发言榜功能的群列表（为空则所有群都启用）
+enabled_groups = [123456789, 987654321]
+# 排除统计的用户（机器人QQ号、特定用户等）
+excluded_users = []  # 例如: [123456789, 987654321]
+
+[plugins.drift_bottle]
+# 启用漂流瓶功能的群列表（为空则所有群都启用）
+enabled_groups = [123456789, 987654321]
+# 漂流瓶保留天数
+retention_days = 30
+
+[plugins.death_watch]
+# 告警目标群（群死亡时发送消息到这些群）
+alert_groups = [123456789, 987654321]

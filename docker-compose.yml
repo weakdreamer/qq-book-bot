@@ -1,0 +1,79 @@
+# QQ Book Bot Docker Compose
+# 使用方式:
+#   必需服务: docker-compose up -d napcat bot
+#   可选服务: docker-compose up -d rsshub
+
+version: '3.8'
+
+services:
+  # 机器人主服务
+  bot:
+    build:
+      context: .
+      dockerfile: docker/Dockerfile
+    container_name: qq-book-bot
+    restart: always
+    environment:
+      - TZ=Asia/Shanghai
+    volumes:
+      - ./config:/app/config:ro
+      - ./data:/app/data
+      - ./logs:/app/logs
+    networks:
+      - qq-bot
+    depends_on:
+      - napcat
+    logging:
+      driver: "json-file"
+      options:
+        max-size: "10m"
+        max-file: "3"
+
+  # Napcat QQ协议端（必需）
+  napcat:
+    image: mlikiowa/napcat-docker:latest
+    container_name: napcat
+    restart: always
+    environment:
+      - TZ=Asia/Shanghai
+      - NAPCAT_UID=1000
+      - NAPCAT_GID=1000
+      - ACCOUNT=1904105835  # 机器人QQ号
+    ports:
+      - "6099:6099"  # WebUI
+      - "3001:3001"  # WebSocket
+    volumes:
+      - ./data/napcat:/app/napcat/config
+      - ./data/qq:/app/.config/QQ
+    networks:
+      - qq-bot
+    logging:
+      driver: "json-file"
+      options:
+        max-size: "10m"
+        max-file: "3"
+
+  # RSSHub（可选，起点插件使用 Playwright，无需此服务）
+  # 如需启用: docker-compose up -d rsshub
+  rsshub:
+    image: diygod/rsshub:latest
+    container_name: rsshub
+    restart: always
+    profiles:
+      - optional  # 默认不启动
+    environment:
+      - NODE_ENV=production
+      - CACHE_TYPE=memory
+      - CACHE_EXPIRE=600
+      - REQUEST_TIMEOUT=30000
+    networks:
+      - qq-bot
+    logging:
+      driver: "json-file"
+      options:
+        max-size: "10m"
+        max-file: "3"
+
+networks:
+  qq-bot:
+    driver: bridge
